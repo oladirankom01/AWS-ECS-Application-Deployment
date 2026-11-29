@@ -3,27 +3,38 @@ import './App.css';
 import API_URL from './config'
 
 function App() {
-  const [successMessage, setSuccessMessage] = useState() 
-  const [failureMessage, setFailureMessage] = useState() 
+  const [successMessage, setSuccessMessage] = useState()
+  const [failureMessage, setFailureMessage] = useState()
 
   useEffect(() => {
     const getId = async () => {
       try {
         const resp = await fetch(API_URL)
-        setSuccessMessage((await resp.json()).id)
+
+        if (!resp.ok) {
+          throw new Error(`HTTP error: ${resp.status}`)
+        }
+
+        const data = await resp.json()
+
+        if (!data.id) {
+          throw new Error('No GUID received from backend')
+        }
+
+        setSuccessMessage(data.id)
       }
       catch(e) {
         setFailureMessage(e.message)
       }
     }
     getId()
-  })
+  }, [])
 
   return (
     <div className="App">
       {!failureMessage && !successMessage ? 'Fetching...' : null}
       {failureMessage ? failureMessage : null}
-      {successMessage ? successMessage : null}
+      {successMessage ? `SUCCESS: ${successMessage}` : null}
     </div>
   );
 }
