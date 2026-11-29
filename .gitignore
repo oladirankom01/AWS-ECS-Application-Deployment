@@ -1,1 +1,30 @@
+# Node.js dependencies
 node_modules/
+npm-debug.log*
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+*.tfvars.json
+.terraform.tfstate.lock.info
+crash.log
+
+# Build artifacts
+build/
+dist/
+
+# Operating system files
+.DS_Store
+Thumbs.db
