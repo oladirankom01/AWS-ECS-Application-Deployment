@@ -27,8 +27,6 @@ Installation resources:
 - [Visual Studio Code](https://code.visualstudio.com/)
 - [NVM for Windows](https://github.com/coreybutler/nvm-windows)
 
-> **Note:** This application uses React 17 and react-scripts 4. Node.js 16 was used during this challenge to maintain compatibility with these older dependencies. Node.js 16 is end-of-life and should only be used to reproduce this legacy application in an isolated development environment.
-
 Open Visual Studio Code and launch a Git Bash terminal by navigating to **Terminal → New Terminal**.
 
 Verify that the required tools are installed:
@@ -155,10 +153,6 @@ module.exports = {
     CORS_ORIGIN: 'http://localhost:3000'
 }
 ```
-
-CORS (Cross-Origin Resource Sharing) is a browser security mechanism that controls whether a web application can read responses from a different origin.
-
-This configuration allows the React frontend running on port 3000 to read responses from the Express backend running on port 8080.
 
 ---
 
@@ -381,24 +375,6 @@ Review the reported vulnerabilities before considering dependency upgrades.
 
 ---
 
-### 1.9 Validation Checklist
-
-Before proceeding to Docker containerization, verify that the following requirements have been completed:
-
-- [ ] Git, Node.js, and npm are installed.
-- [ ] The compatible Node.js version is active.
-- [ ] The GitHub repository has been cloned successfully.
-- [ ] The frontend API URL is configured correctly.
-- [ ] Backend dependencies are installed successfully.
-- [ ] Frontend dependencies are installed successfully.
-- [ ] The Express backend is running on port 8080.
-- [ ] The React frontend is running on port 3000.
-- [ ] The backend returns a valid JSON response containing a GUID.
-- [ ] The frontend displays `SUCCESS:` followed by a GUID.
-- [ ] Frontend-to-backend communication has been verified.
-
----
-
 ### 1.10 Phase 1 Results
 
 The React frontend and Express backend were successfully deployed and tested in a local development environment.
@@ -409,7 +385,6 @@ Successful communication was confirmed when the React frontend retrieved a GUID 
 
 This phase established a functional application baseline before introducing Docker containerization, cloud infrastructure, and automated deployment.
 
-**Phase Status:** Completed
 
 **Next Phase:** Phase 2 — Dockerize the React Frontend and Express Backend.
 
