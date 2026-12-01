@@ -373,19 +373,504 @@ Review the reported vulnerabilities before considering dependency upgrades.
 
 > Avoid running `npm audit fix --force` without reviewing the proposed changes, as it may introduce breaking dependency updates.
 
----
-
-### 1.10 Phase 1 Results
-
-The React frontend and Express backend were successfully deployed and tested in a local development environment.
-
-The Express backend was configured to listen on port 8080, while the React frontend was configured to run on port 3000. Cross-origin communication was enabled through the backend's CORS configuration.
-
-Successful communication was confirmed when the React frontend retrieved a GUID from the Express backend and displayed the expected success message in the browser.
-
-This phase established a functional application baseline before introducing Docker containerization, cloud infrastructure, and automated deployment.
-
 
 **Next Phase:** Phase 2 — Dockerize the React Frontend and Express Backend.
 
 ---
+
+## Phase 2 — Dockerize the React Frontend and Express Backend
+
+### Objective
+
+Containerize the React frontend and Express backend using Docker to create consistent, portable, and repeatable application environments.
+
+This phase involves creating individual Dockerfiles, building Docker images, running Docker containers locally, and verifying successful communication between the containerized applications.
+
+By the end of this phase, both applications should run inside Docker containers without relying on Node.js or application dependencies installed directly on the host operating system.
+
+---
+
+### 2.1 Prerequisites
+
+Download Docker Desktop
+
+Verify the Docker installation:
+
+```bash
+docker --version
+docker info
+```
+
+The `docker --version` command displays the installed Docker version, while `docker info` verifies that the Docker engine is running and accessible.
+
+---
+
+### 2.2 Understand Docker Containerization
+
+Docker allows applications and their dependencies to be packaged into isolated and portable environments called containers.
+
+| Component | Description |
+| --- | --- |
+| Dockerfile | A file containing instructions for building a Docker image. |
+| Docker Image | A packaged application containing its source code, runtime, and dependencies. |
+| Docker Container | A running instance of a Docker image. |
+| Docker Engine | The service responsible for building and running containers. |
+| Docker Registry | A centralized location for storing and distributing Docker images. |
+| Build Context | The directory containing files available during the Docker image build process. |
+
+For this project, two separate Docker images will be created:
+
+| Application | Image Name | Container Port | Host Port |
+| --- | --- | --- | --- |
+| React Frontend | `challenge-frontend` | 3000 | 3000 |
+| Express Backend | `challenge-backend` | 8080 | 8080 |
+
+Separating the frontend and backend into individual containers allows each application to be built, deployed, updated, and scaled independently.
+
+---
+
+### 2.3 Configure Local Application Communication
+
+Before building the Docker images, verify that the applications are configured for local communication.
+
+#### Frontend Configuration
+
+Open the following file:
+
+```text
+frontend/src/config.js
+```
+
+Verify that the API URL is configured as follows:
+
+```javascript
+export const API_URL = 'http://localhost:8080/'
+export default API_URL
+```
+
+The React application executes inside the user's browser. Therefore, the browser sends API requests to port 8080 on the host computer rather than directly to the backend container's internal network address.
+
+Docker port publishing will forward these requests to the backend container.
+
+#### Backend Configuration
+
+Open the following file:
+
+```text
+backend/config.js
+```
+
+Verify the following configuration:
+
+```javascript
+module.exports = {
+    CORS_ORIGIN: 'http://localhost:3000'
+}
+```
+
+This configuration allows the frontend running on port 3000 to read responses from the backend running on port 8080.
+
+> **Note:** These configurations are intended for local container testing. The completed AWS deployment uses a different frontend API configuration to support Application Load Balancer routing.
+
+---
+
+### 2.4 Create the Backend Dockerfile
+
+Navigate to the `backend` directory and create a file named `Dockerfile`.
+
+
+Add the following configuration:
+
+```dockerfile
+FROM node:16.20.2-bullseye-slim
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci --omit=dev
+
+COPY . .
+
+EXPOSE 8080
+
+CMD ["npm", "start"]
+```
+
+#### Backend Dockerfile Explanation
+
+The dependency files are copied before the application source code to take advantage of Docker layer caching.
+
+If the application source code changes but the dependency files remain unchanged, Docker can reuse the dependency installation layer during subsequent builds.
+
+The `npm ci --omit=dev` command installs only the dependencies required to run the backend application, excluding development dependencies.
+
+> **Important:** The `npm ci` command requires a valid `package-lock.json` file. If the lockfile is missing, run `npm install` inside the backend directory to generate it before building the image.
+
+<!-- Insert screenshot of the backend Dockerfile here. -->
+
+---
+
+### 2.5 Create the Frontend Dockerfile
+
+Navigate to the `frontend` directory and create another file named `Dockerfile`.
+
+
+Add the following configuration:
+
+```dockerfile
+FROM node:16.20.2-bullseye-slim
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY . .
+
+EXPOSE 3000
+
+ENV HOST=0.0.0.0
+
+CMD ["npm", "start"]
+```
+
+The `HOST=0.0.0.0` environment variable allows the React development server to accept connections from outside the container.
+
+Without the appropriate network binding, an application listening exclusively on its container's loopback interface may not be accessible through Docker's published ports.
+
+
+<!-- Insert screenshot of the frontend Dockerfile here. -->
+
+---
+
+### 2.6 Create Docker Ignore Files
+
+Create a `.dockerignore` file inside both application directories.
+
+```text
+backend/.dockerignore
+frontend/.dockerignore
+```
+
+Add the following contents to both files:
+
+```text
+node_modules
+npm-debug.log*
+.git
+.env
+.env.*
+Dockerfile
+.dockerignore
+```
+
+#### Purpose of the `.dockerignore` File
+
+- Reduce the Docker build context size.
+- Improve Docker image build performance.
+- Prevent unnecessary files from being included in images.
+- Reduce the risk of exposing sensitive configuration files.
+- Maintain consistent dependency installations.
+
+---
+
+### 2.7 Verify the Project Directory Structure
+
+After creating the Dockerfiles and `.dockerignore` files, the relevant project directory structure should resemble the following:
+
+```text
+devops-code-challenge1/
+│
+├── backend/
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   ├── config.js
+│   ├── index.js
+│   ├── package.json
+│   └── package-lock.json
+│
+├── frontend/
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   ├── public/
+│   ├── src/
+│   │   ├── App.js
+│   │   └── config.js
+│   ├── package.json
+│   └── package-lock.json
+│
+├── README.md
+└── .gitignore
+```
+
+---
+
+### 2.8 Build the Backend Docker Image
+
+Ensure Docker Desktop is running before building the images.
+
+Open Git Bash and navigate to the project's root directory:
+
+```bash
+cd ~/Videos/Desktop/CybersecurityWorkshop/"The 1% University"/techchallenge-1/devops-code-challenge1
+```
+
+Replace the directory above with the location of your cloned repository if necessary.
+
+Verify the Docker engine is accessible:
+
+```bash
+docker info
+```
+
+Build the backend Docker image:
+
+```bash
+docker build -t challenge-backend ./backend
+```
+
+Verify that the image was created:
+
+```bash
+docker images challenge-backend
+```
+Do the same with the challenge-frontend to create the frontend image.
+
+Example output:
+
+```text
+REPOSITORY           TAG       IMAGE ID       CREATED
+challenge-frontend   latest    <IMAGE_ID>     <TIME>
+challenge-backend    latest    <IMAGE_ID>     <TIME>
+```
+
+<!-- Insert screenshot of the successful backend Docker image build here. -->
+
+---
+
+### 2.9 Run the Backend Docker Container
+
+Start the backend container first because the frontend depends on it.
+
+Run the following command:
+
+```bash
+docker run -d --name challenge-backend -p 8080:8080 challenge-backend
+```
+
+Verify that the backend container is running:
+
+```bash
+docker ps
+```
+
+Inspect the backend container logs:
+
+```bash
+docker logs challenge-backend
+```
+
+#### Test the Backend Container
+
+Open a web browser and navigate to:
+
+http://localhost:8080
+
+Alternatively, send an HTTP request using curl:
+
+```bash
+curl -i http://localhost:8080/
+```
+
+Expected response:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+```
+
+<!-- Insert screenshot of the running backend container and HTTP response here. -->
+
+### Run the Frontend Docker Container as well
+
+---
+
+### 2.14 Verify Both Docker Containers
+
+Check the status of both containers:
+
+```bash
+docker ps
+```
+
+Example output:
+
+```text
+CONTAINER ID   IMAGE                STATUS    PORTS                    NAMES
+<CONTAINER_ID> challenge-frontend   Up        0.0.0.0:3000->3000/tcp   challenge-frontend
+<CONTAINER_ID> challenge-backend    Up        0.0.0.0:8080->8080/tcp   challenge-backend
+```
+
+Both containers should have an `Up` status.
+
+If a container is not displayed, inspect all containers, including stopped containers:
+
+```bash
+docker ps -a
+```
+
+The successful response confirms that:
+
+- The frontend Docker container is running.
+- The backend Docker container is running.
+- Docker port forwarding is functioning correctly.
+- The React application can communicate with the Express backend.
+- The backend can return a valid JSON response.
+- The frontend can process and display the returned GUID.
+
+<!-- Insert screenshot of the successful GUID displayed in the browser here. -->
+
+<!-- Insert screenshot of docker ps showing both running containers here. -->
+
+---
+
+### 2.15 Containerized Application Architecture
+
+The following diagram illustrates the application architecture after Docker containerization.
+
+```mermaid
+flowchart TD
+    U["User Browser"]
+
+    subgraph HOST["Host Computer - Windows"]
+        P1["Published Port 3000"]
+        P2["Published Port 8080"]
+
+        subgraph DOCKER["Docker Environment"]
+            F["React Frontend Container"]
+            B["Express Backend Container"]
+        end
+
+        P1 --> F
+        P2 --> B
+    end
+
+    U -->|"Load React Application"| P1
+    F -->|"Serve React Application"| U
+    U -->|"HTTP GET Request"| P2
+    B -->|"JSON Response with GUID"| U
+```
+
+The application communication process works as follows:
+
+1. The user opens `http://localhost:3000` in a web browser.
+2. Docker forwards the request to port 3000 inside the frontend container.
+3. The frontend container serves the React application.
+4. The React application executes inside the user's browser.
+5. React sends an HTTP GET request to `http://localhost:8080`.
+6. Docker forwards the request to port 8080 inside the backend container.
+7. The Express backend processes the request.
+8. The backend returns a JSON response containing a GUID.
+9. React processes the response and displays the success message.
+
+Because the React application executes inside the browser, direct container-to-container networking is not required for this local testing configuration.
+
+Both containers can communicate with the browser through their published host ports.
+
+---
+
+### 2.16 Docker Container Management
+
+The following commands can be used to manage and troubleshoot the application's Docker containers.
+
+| Command | Description |
+| --- | --- |
+| `docker images` | Lists locally available Docker images. |
+| `docker ps` | Lists running Docker containers. |
+| `docker ps -a` | Lists all containers, including stopped containers. |
+| `docker logs challenge-backend` | Displays backend container logs. |
+| `docker logs challenge-frontend` | Displays frontend container logs. |
+| `docker inspect challenge-backend` | Displays detailed backend container configuration. |
+| `docker stats` | Displays live container resource utilization. |
+| `docker stop challenge-backend` | Stops the backend container. |
+| `docker start challenge-backend` | Starts an existing stopped backend container. |
+| `docker restart challenge-backend` | Restarts the backend container. |
+
+#### Monitor Container Logs in Real Time
+
+To continuously monitor the backend logs:
+
+```bash
+docker logs -f challenge-backend
+```
+
+To continuously monitor the frontend logs:
+
+```bash
+docker logs -f challenge-frontend
+```
+
+Press `Ctrl + C` to exit the log-monitoring session without stopping the container.
+
+#### Monitor Container Resource Utilization
+
+Run:
+
+```bash
+docker stats
+```
+
+This command displays container resource utilization, including:
+
+- CPU usage
+- Memory usage
+- Network input and output
+- Block input and output
+- Running process counts
+
+---
+
+### 2.17 Rebuild Containers After Application Changes
+
+If application source code or Dockerfile configurations are modified, rebuild the corresponding Docker image.
+
+For example, rebuild the frontend image:
+
+```bash
+docker build -t challenge-frontend ./frontend
+```
+
+Rebuilding an image does not automatically update an existing container.
+
+Stop and remove the existing frontend container:
+
+```bash
+docker stop challenge-frontend
+docker rm challenge-frontend
+```
+
+Create a new container using the updated image:
+
+```bash
+docker run -d --name challenge-frontend -p 3000:3000 challenge-frontend
+```
+
+The same process can be applied to the backend:
+
+```bash
+docker build -t challenge-backend ./backend
+docker stop challenge-backend
+docker rm challenge-backend
+docker run -d --name challenge-backend -p 8080:8080 challenge-backend
+```
+
+This manual rebuild and deployment process will later be automated through the Jenkins CI/CD pipeline.
+
+**Phase Status:** Completed
+
+**Next Phase:** Phase 3 — Create Amazon ECR Repositories and Push Docker Images.
+
+---
+
