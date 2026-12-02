@@ -977,3 +977,102 @@ The repositories are now ready to receive the Docker images created in Phase 2.
 
 ---
 
+## Phase 4 — Provision AWS Infrastructure Using Terraform
+
+### Objective
+
+Use Terraform and Infrastructure as Code (IaC) to provision the AWS infrastructure required to deploy the containerized React frontend and Express backend on Amazon ECS Fargate.
+
+### 4.1 Infrastructure Components
+
+| AWS Resource | Purpose |
+| --- | --- |
+| VPC | Provides an isolated network environment. |
+| Subnets | Organize resources within the VPC. |
+| Security Groups | Control inbound and outbound network traffic. |
+| Application Load Balancer (ALB) | Routes incoming HTTP requests to the appropriate application. |
+| ECS Cluster | Manages the containerized applications. |
+| ECS Task Definitions | Define container images, ports, CPU, and memory requirements. |
+| ECS Services | Maintain the desired number of running tasks. |
+| ECS Task Execution Role | Allows ECS to pull images from ECR and publish logs. |
+| Amazon CloudWatch | Provides application logging and monitoring. |
+| Application Auto Scaling | Adjusts the number of running ECS tasks based on demand. |
+
+
+### 4.3 Organize Terraform Configuration Files
+
+From the project root, create the Terraform directory:
+
+```bash
+mkdir -p terraform
+cd terraform
+```
+
+The intended Terraform configuration structure is:
+
+```text
+terraform/
+├── providers.tf
+├── variables.tf
+├── main.tf
+├── networking.tf
+├── security.tf
+├── alb.tf
+├── ecs.tf
+├── autoscaling.tf
+└── outputs.tf
+```
+
+| File | Purpose |
+| --- | --- |
+| `providers.tf` | Configures the AWS provider and region. |
+| `variables.tf` | Defines reusable infrastructure variables. |
+| `main.tf` | Defines shared infrastructure configurations. |
+| `networking.tf` | Configures the VPC, subnets, and routing. |
+| `security.tf` | Defines security groups and network access rules. |
+| `alb.tf` | Configures the load balancer, listeners, and target groups. |
+| `ecs.tf` | Defines the ECS cluster, task definitions, and services. |
+| `autoscaling.tf` | Configures ECS service scaling policies. |
+| `outputs.tf` | Displays infrastructure information, including the application URL. |
+
+### 4.4 Infrastructure Architecture
+
+The planned deployment uses a single Application Load Balancer with path-based routing to direct requests to the appropriate ECS service.
+
+```mermaid
+flowchart TD
+    U[User Browser] --> ALB[Application Load Balancer]
+
+    ALB -->|Default Route| FT[Frontend Target Group]
+    ALB -->|/api/*| BT[Backend Target Group]
+
+    subgraph ECS["Amazon ECS Fargate Cluster"]
+        FT --> F[React Frontend - Port 3000]
+        BT --> B[Express Backend - Port 8080]
+    end
+
+    ECR[Amazon ECR] -.->|Frontend Image| F
+    ECR -.->|Backend Image| B
+
+    F --> CW[Amazon CloudWatch]
+    B --> CW
+
+    AS[Application Auto Scaling] -.-> F
+    AS -.-> B
+```
+
+The frontend and backend container images are retrieved from their respective private Amazon ECR repositories.
+
+### 4.7 Resource Cleanup
+
+When the infrastructure is no longer required, review and remove the Terraform-managed AWS resources:
+
+```bash
+terraform plan -destroy
+terraform destroy
+```
+
+> ECS Fargate, Application Load Balancers, CloudWatch, and other AWS resources may incur charges. Verify that unnecessary resources have been removed after completing the challenge.
+
+---
+
