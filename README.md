@@ -1076,3 +1076,121 @@ terraform destroy
 
 ---
 
+## Phase 5 — Deploy Jenkins on AWS EC2
+
+### Objective
+
+Deploy Jenkins on an Ubuntu EC2 instance to automate Docker image builds, image uploads to Amazon ECR, and application deployments to Amazon ECS Fargate.
+
+### 5.1 CI/CD Architecture
+
+```mermaid
+flowchart LR
+    A[GitHub] --> B[Jenkins on EC2]
+    B --> C[Amazon ECR]
+    C --> D[Amazon ECS Fargate]
+    E[Application Load Balancer] --> D
+    F[User Browser] --> E
+```
+
+### 5.2 Launch an EC2 Instance
+
+Navigate to the [AWS EC2 Console](https://us-east-1.console.aws.amazon.com/ec2/home?region=us-east-1) and select **Launch instance**.
+
+Configure the instance as follows:
+
+| Configuration | Value |
+| --- | --- |
+| Name | `devops-challenge-jenkins` |
+| AMI | Ubuntu Server 24.04 LTS |
+| Architecture | 64-bit x86 |
+| Instance Type | `t3.medium` |
+| Key Pair | Existing SSH key pair |
+| VPC | `devops-challenge-vpc` |
+| Subnet | `devops-public-subnet-1` |
+| Auto-assign Public IP | Enabled |
+| Storage | 30 GiB gp3 |
+
+The `t3.medium` instance provides 2 vCPUs and 4 GiB of RAM to accommodate Jenkins and Docker image builds.
+
+### 5.3 Configure the Security Group
+
+| Type | Port | Source |
+| --- | --- | --- |
+| SSH | 22 | My IP |
+| Custom TCP | 8080 | My IP |
+
+
+### 5.5 Install Java 21
+
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+
+Jenkins requires Java to operate.
+
+```bash
+sudo apt install -y fontconfig openjdk-21-jre
+```
+
+Verify the installation:
+
+```bash
+java -version
+```
+
+### 5.6 Install Jenkins
+
+Download the Jenkins package signing key and add the Jenkins LTS package repository:
+
+
+Install Jenkins:
+
+```bash
+sudo apt update
+sudo apt install -y jenkins
+```
+
+### 5.7 Start and Verify Jenkins
+
+Enable Jenkins to start automatically when the EC2 instance boots:
+
+```bash
+sudo systemctl enable --now jenkins
+```
+
+Verify the service status:
+
+```bash
+sudo systemctl status jenkins --no-pager
+```
+
+### 5.8 Access the Jenkins Dashboard
+
+The Jenkins dashboard is available at:
+
+```text
+http://YOUR_EC2_PUBLIC_IP:8080
+```
+
+Retrieve the initial Jenkins administrator password from the EC2 instance:
+
+```bash
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+```
+
+Enter the password into the Jenkins setup screen.
+
+### 5.9 Complete Jenkins Configuration
+
+1. Select **Install suggested plugins**.
+2. Wait for the plugin installation to complete.
+3. Create an administrator account.
+4. Complete the instance configuration.
+5. Select **Start using Jenkins**.
+
+Verify that the Jenkins dashboard is accessible.
+
+<!-- Insert screenshot of the Jenkins dashboard here. -->
+
+Jenkins was installed directly on Ubuntu, and the EC2 instance was provisioned manually through the AWS Console rather than Terraform.
