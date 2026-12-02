@@ -650,7 +650,7 @@ challenge-backend    latest    <IMAGE_ID>     <TIME>
 
 ---
 
-### 2.9 Run the Backend Docker Container
+### 2.10 Run the Backend Docker Container
 
 Start the backend container first because the frontend depends on it.
 
@@ -697,7 +697,7 @@ Content-Type: application/json; charset=utf-8
 
 ---
 
-### 2.14 Verify Both Docker Containers
+### 2.11 Verify Both Docker Containers
 
 Check the status of both containers:
 
@@ -736,7 +736,7 @@ The successful response confirms that:
 
 ---
 
-### 2.15 Containerized Application Architecture
+### 2.12 Containerized Application Architecture
 
 The following diagram illustrates the application architecture after Docker containerization.
 
@@ -781,7 +781,7 @@ Both containers can communicate with the browser through their published host po
 
 ---
 
-### 2.16 Docker Container Management
+### 2.13 Docker Container Management
 
 The following commands can be used to manage and troubleshoot the application's Docker containers.
 
@@ -822,17 +822,8 @@ Run:
 docker stats
 ```
 
-This command displays container resource utilization, including:
 
-- CPU usage
-- Memory usage
-- Network input and output
-- Block input and output
-- Running process counts
-
----
-
-### 2.17 Rebuild Containers After Application Changes
+### 2.14 Rebuild Containers After Application Changes
 
 If application source code or Dockerfile configurations are modified, rebuild the corresponding Docker image.
 
@@ -870,7 +861,119 @@ This manual rebuild and deployment process will later be automated through the J
 
 **Phase Status:** Completed
 
-**Next Phase:** Phase 3 — Create Amazon ECR Repositories and Push Docker Images.
+---
+
+## Phase 3 — Prepare AWS and Create Amazon ECR Repositories
+
+### Objective
+
+Configure AWS CLI authentication and create two private Amazon Elastic Container Registry (ECR) repositories to store the frontend and backend Docker images.
+
+### 3.1 Verify AWS CLI Installation
+
+Ensure [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) is installed.
+
+```bash
+aws --version
+```
+
+### 3.2 Configure and Verify AWS Credentials
+
+Configure the AWS CLI with authorized IAM credentials:
+
+```bash
+aws configure
+```
+
+Verify the authenticated AWS identity:
+
+```bash
+aws sts get-caller-identity
+```
+
+### 3.3 Configure IAM Permissions
+
+The AWS identity requires the following IAM permissions to create ECR repositories, authenticate Docker, and upload images:
+
+| Permission | Purpose |
+| --- | --- |
+| `ecr:CreateRepository` | Create ECR repositories |
+| `ecr:DescribeRepositories` | Verify repository details |
+| `ecr:GetAuthorizationToken` | Authenticate Docker to ECR |
+| `ecr:BatchCheckLayerAvailability` | Check existing image layers |
+| `ecr:InitiateLayerUpload` | Initiate image layer uploads |
+| `ecr:UploadLayerPart` | Upload image layers |
+| `ecr:CompleteLayerUpload` | Complete image layer uploads |
+| `ecr:PutImage` | Register Docker images |
+
+During this project, an `AccessDeniedException` occurred because the IAM user lacked `ecr:CreateRepository` permissions.
+
+This was resolved by creating and attaching a custom IAM policy named `ECR-okomolafe-admin-policy` containing the required ECR permissions.
+
+Follow the principle of least privilege by restricting repository-level permissions to the required repositories. The `ecr:GetAuthorizationToken` action requires a wildcard resource (`*`).
+
+
+### 3.5 Create the Frontend ECR Repository
+
+```bash
+aws ecr create-repository \
+  --repository-name challenge-frontend \
+  --region us-east-1 \
+  --image-scanning-configuration scanOnPush=true
+```
+
+Example repository URI:
+
+```text
+123456789012.dkr.ecr.us-east-1.amazonaws.com/challenge-frontend
+```
+
+### 3.6 Create the Backend ECR Repository
+
+```bash
+aws ecr create-repository \
+  --repository-name challenge-backend \
+  --region us-east-1 \
+  --image-scanning-configuration scanOnPush=true
+```
+
+Example repository URI:
+
+```text
+123456789012.dkr.ecr.us-east-1.amazonaws.com/challenge-backend
+```
+
+Both repositories are private. The `scanOnPush=true` configuration requests basic vulnerability scanning when images are uploaded, subject to the registry-level scanning configuration.
+
+### 3.7 Verify ECR Repositories
+
+```bash
+aws ecr describe-repositories \
+  --repository-names challenge-frontend challenge-backend \
+  --region us-east-1 \
+  --query "repositories[].{Name:repositoryName,URI:repositoryUri}" \
+  --output table
+```
+
+The following repositories should be available:
+
+| Repository | Purpose |
+| --- | --- |
+| `challenge-frontend` | Stores the React Docker image |
+| `challenge-backend` | Stores the Express Docker image |
+
+The repositories can also be verified through the [Amazon ECR Console](https://us-east-1.console.aws.amazon.com/ecr/private-registry/repositories?region=us-east-1).
+
+<!-- Insert screenshot of both ECR repositories here. -->
+
+### Phase 3 Results
+
+- Successfully configured and verified AWS CLI authentication.
+- Configured the AWS region to `us-east-1`.
+- Resolved IAM permission issues using a custom IAM policy.
+- Created and verified two private ECR repositories.
+
+The repositories are now ready to receive the Docker images created in Phase 2.
 
 ---
 
