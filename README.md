@@ -1143,7 +1143,6 @@ java -version
 
 Download the Jenkins package signing key and add the Jenkins LTS package repository:
 
-
 Install Jenkins:
 
 ```bash
@@ -1167,12 +1166,6 @@ sudo systemctl status jenkins --no-pager
 
 ### 5.8 Access the Jenkins Dashboard
 
-The Jenkins dashboard is available at:
-
-```text
-http://YOUR_EC2_PUBLIC_IP:8080
-```
-
 Retrieve the initial Jenkins administrator password from the EC2 instance:
 
 ```bash
@@ -1193,4 +1186,381 @@ Verify that the Jenkins dashboard is accessible.
 
 <!-- Insert screenshot of the Jenkins dashboard here. -->
 
-Jenkins was installed directly on Ubuntu, and the EC2 instance was provisioned manually through the AWS Console rather than Terraform.
+### 5.10 Connect Jenkins to GitHub
+
+Configure Jenkins to securely retrieve source code from the GitHub repository using a fine-grained Personal Access Token (PAT).
+
+Navigate to [GitHub Personal Access Tokens](https://github.com/settings/personal-access-tokens/new).
+
+### 5.11 Store GitHub Credentials in Jenkins
+
+Navigate to:
+
+**Manage Jenkins → Credentials → System → Global credentials (unrestricted) → Add Credentials**
+
+6.9.3 Configure GitHub Authentication in the Jenkins Pipeline
+
+When configuring the Jenkins Pipeline job, specify:
+
+Jenkins uses the GitHub PAT to authenticate and retrieve the repository's source code.
+
+AWS authentication is handled separately through the IAM role attached to the Jenkins EC2 instance, allowing the pipeline to interact with Amazon ECR and ECS without hardcoded AWS credentials.
+
+On your local computer, open Git Bash and navigate to your project directory and run.
+
+```bash
+touch Jenkinsfile
+```
+
+---
+
+## Phase 6 — Implement the Jenkins CI/CD Pipeline
+
+### Objective
+
+Automate Docker image builds, Amazon ECR image uploads, and ECS Fargate deployments using Jenkins.
+
+### 6.1 CI/CD Architecture
+
+```mermaid
+flowchart LR
+    A[GitHub] --> B[Jenkins]
+    B --> C[Docker Build]
+    C --> D[Amazon ECR]
+    D --> E[ECS Fargate]
+    E --> F[Deployment Verification]
+```
+
+### 6.2 Prerequisites
+
+- Jenkins running on EC2.
+- Docker, Git, AWS CLI, and curl installed.
+- Jenkins user granted Docker access.
+- EC2 IAM role configured with ECR and ECS permissions.
+- Frontend and backend ECS services running.
+
+### 6.3 Create the Jenkinsfile
+
+Create a [Jenkinsfile](./Jenkinsfile) in the project's root directory.
+
+The pipeline consists of six stages:
+
+| Stage | Purpose |
+| --- | --- |
+| Checkout Code | Retrieve source code from GitHub. |
+| Build Docker Images | Build frontend and backend images. |
+| Authenticate with ECR | Authenticate using the EC2 IAM role. |
+| Push Images to ECR | Tag and upload Docker images. |
+| Deploy to ECS | Force new deployments of both ECS services. |
+| Verify Deployment | Confirm ECS stability and application availability through the ALB. |
+
+Update the AWS account ID and ALB URL in the Jenkinsfile to match your environment.
+
+### 6.4 Connect Jenkins to GitHub
+
+Create a fine-grained [GitHub Personal Access Token](https://github.com/settings/personal-access-tokens/new) with the following configuration:
+
+- Token name: `jenkins-devops-challenge-token`
+- Expiration: 30 days
+- Repository access: Selected challenge repository
+- Contents permission: Read-only
+
+Navigate to **Manage Jenkins → Credentials → System → Global credentials → Add Credentials**.
+
+| Setting | Value |
+| --- | --- |
+| Kind | Username with password |
+| Scope | Global |
+| Username | GitHub username |
+| Password | GitHub PAT |
+| ID | `github-credentials` |
+
+GitHub authentication uses the PAT, while AWS authentication uses the EC2 IAM role. Neither credential is hardcoded into the Jenkinsfile.
+
+### 6.5 Push the Jenkinsfile to GitHub
+
+```bash
+git add Jenkinsfile
+git commit -m "Implement Jenkins CI/CD pipeline for ECS deployment"
+git push origin main
+```
+
+### 6.6 Create the Jenkins Pipeline Job
+
+Navigate to **Jenkins Dashboard → New Item → Pipeline**.
+
+Configure the following:
+
+| Setting | Value |
+| --- | --- |
+| Item Name | `devops-challenge-pipeline` |
+| Definition | Pipeline script from SCM |
+| SCM | Git |
+| Repository URL | GitHub challenge repository URL |
+| Credentials | `github-credentials` |
+| Branch Specifier | `*/main` |
+| Script Path | `Jenkinsfile` |
+
+Click **Save**.
+
+### 6.7 Execute and Verify the Pipeline
+
+Click **Build Now** and monitor the pipeline execution.
+
+Verify that:
+
+- All six pipeline stages complete successfully.
+- Updated Docker images are available in ECR.
+- Both ECS services reach a stable state.
+- The application displays a GUID through the ALB URL.
+
+<!-- Insert screenshot of successful Jenkins pipeline here. -->
+
+### 6.8 Limitations and Future Improvements
+
+- Replace mutable `latest` image tags with Git commit SHA tags.
+- Implement automated application testing and vulnerability scanning.
+- Configure GitHub webhooks for automatic pipeline execution.
+- Implement image digest verification and HTTPS.
+
+### Phase 6 Results
+
+Successfully implemented a repeatable CI/CD pipeline that automates application builds, container image distribution, ECS deployments, and application availability verification.
+
+---
+
+## Phase 7 — Test and Validate Automated Deployment
+
+### Objective
+
+Verify the live application and demonstrate automated CI/CD deployment without manually triggering the Jenkins pipeline.
+
+### 7.1 Verify the Live Application
+
+Access the application through the Application Load Balancer:
+
+- Frontend: `http://<ALB_DNS_NAME>/`
+- Backend API: `http://<ALB_DNS_NAME>/api/guid`
+
+Verify that the frontend successfully retrieves and displays a GUID from the Express backend.
+
+<!-- Insert screenshot of the live application here. -->
+
+### 7.2 Configure Automatic GitHub Triggers
+
+SCM polling was selected instead of GitHub webhooks to automate deployments without exposing Jenkins to additional inbound internet traffic.
+
+Navigate to:
+
+**Jenkins Dashboard → devops-challenge-pipeline → Configure → Build Triggers**
+
+Enable **Poll SCM** and enter the following schedule:
+
+```text
+* * * * *
+```
+
+Click **Save**.
+
+Jenkins checks GitHub every minute and automatically triggers the pipeline when it detects relevant source code changes.
+
+### 7.3 Modify the Application
+
+Update [frontend/src/App.js](./frontend/src/App.js) to display `SUCCESS:` alongside the GUID only when the backend request succeeds.
+
+Commit and push the changes:
+
+```bash
+git add frontend/src/App.js
+git commit -m "Update frontend to display SUCCESS with GUID"
+git push origin main
+```
+
+Do not manually trigger the Jenkins pipeline.
+
+### 7.4 Verify Automated Deployment
+
+```mermaid
+flowchart LR
+    A[Git Push] --> B[Jenkins Poll SCM]
+    B --> C[Docker Build]
+    C --> D[Amazon ECR]
+    D --> E[ECS Fargate]
+    E --> F[Updated Website]
+```
+
+Confirm the following:
+
+- Jenkins automatically detects the GitHub commit.
+- Both Docker images are rebuilt and uploaded to ECR.
+- ECS replaces the existing containers.
+- The Jenkins pipeline completes successfully.
+- The live website displays `SUCCESS:` followed by a GUID.
+
+<!-- Insert screenshot of automatically triggered Jenkins build here. -->
+
+<!-- Insert screenshot of the updated live application here. -->
+
+### 7.5 Security Considerations
+
+SCM polling eliminates the need to expose a public webhook endpoint on Jenkins. For production environments, consider secured HTTPS webhooks or a less frequent polling schedule.
+
+### Expected Results
+
+A fully automated CI/CD workflow that deploys application changes from GitHub to Amazon ECS Fargate without manual intervention.
+
+---
+
+## Phase 8 — Test ECS Autoscaling
+
+### Objective
+
+Validate the Terraform-configured ECS autoscaling policies by generating controlled HTTP traffic and monitoring automatic task scaling.
+
+### 8.1 Autoscaling Configuration
+
+Both frontend and backend ECS services were configured with the following target tracking policies:
+
+| Configuration | Value |
+| --- | --- |
+| Minimum Tasks | 1 |
+| Maximum Tasks | 3 |
+| Target CPU Utilization | 60% |
+| Scale-out Cooldown | 60 seconds |
+| Scale-in Cooldown | 60 seconds |
+| Scaling Policy | Target Tracking |
+| Metric | `ECSServiceAverageCPUUtilization` |
+
+### 8.2 Autoscaling Architecture
+
+```mermaid
+flowchart LR
+    A[Load Testing Tool] --> B[Application Load Balancer]
+    B --> C[ECS Fargate Backend]
+    C --> D[CloudWatch CPU Metrics]
+    D --> E[Application Auto Scaling]
+    E --> F[Adjust ECS Task Capacity]
+```
+
+### 8.3 Verify Autoscaling Configuration
+
+Verify that both ECS services are registered with AWS Application Auto Scaling:
+
+```bash
+aws application-autoscaling describe-scalable-targets \
+  --service-namespace ecs \
+  --region us-east-1 \
+  --query 'ScalableTargets[].{Service:ResourceId,Min:MinCapacity,Max:MaxCapacity}' \
+  --output table
+```
+
+Verify the scaling policies:
+
+```bash
+aws application-autoscaling describe-scaling-policies \
+  --service-namespace ecs \
+  --region us-east-1 \
+  --query 'ScalingPolicies[].{Policy:PolicyName,Type:PolicyType,Target:TargetTrackingScalingPolicyConfiguration.TargetValue}' \
+  --output table
+```
+
+Confirm that both services have a minimum capacity of 1, maximum capacity of 3, and a CPU utilization target of 60%.
+
+<!-- Insert screenshot of autoscaling configuration here. -->
+
+Load testing and additional ECS Fargate tasks may temporarily increase AWS costs. Sustained traffic may be necessary because the backend application is lightweight.
+
+
+### 8.4 Install ApacheBench
+
+SSH into the Jenkins EC2 instance and install ApacheBench:
+
+```bash
+sudo apt update
+sudo apt install apache2-utils -y
+ab -V
+```
+
+ApacheBench was used to generate controlled HTTP traffic against the backend application.
+
+### 8.5 Perform Load Testing
+
+Conduct an initial performance baseline test:
+
+```bash
+ab -n 1000 -c 10 http://<ALB_DNS_NAME>/api/guid
+```
+
+Perform a sustained three-minute load test to trigger CPU-based autoscaling:
+
+```bash
+ab -t 180 -n 1000000 -c 20 -k http://<ALB_DNS_NAME>/api/guid
+```
+
+#### Load Testing Results
+
+| Metric | Initial Test | Sustained Test |
+| --- | --- | --- |
+| Completed Requests | 1,000 | 143,773 |
+| Concurrent Requests | 10 | 20 |
+| Duration | 2.22 seconds | 180.07 seconds |
+| Requests per Second | 451.17 | 798.45 |
+| Average Response Time | 22.17 ms | 25.05 ms |
+| Failed Requests | 0 | 0 |
+
+<!-- Insert ApacheBench results screenshot here. -->
+
+### 8.6 Monitor CPU Utilization
+
+Navigate to:
+
+**Amazon ECS → Clusters → devops-challenge-cluster → challenge-backend-service → Health and metrics**
+
+Monitor CPU utilization during the sustained load test.
+
+The backend reached a maximum CPU utilization of approximately 99.84%, and the target tracking policy triggered automatic scale-out.
+
+<!-- Insert CloudWatch CPU utilization graph here. -->
+
+### 8.7 Verify Automatic Scale-Out and Scale-In
+
+After completing the load test, allow the application to remain idle for approximately 15–20 minutes.
+
+Verify scaling activities:
+
+```bash
+aws application-autoscaling describe-scaling-activities \
+  --service-namespace ecs \
+  --resource-id service/devops-challenge-cluster/challenge-backend-service \
+  --region us-east-1 \
+  --query 'ScalingActivities[].{Description:Description,Status:StatusCode,Time:StartTime}' \
+  --output table
+```
+
+#### Autoscaling Results
+
+| Scaling Event | Task Count | Time (EST) | Status |
+| --- | --- | --- | --- |
+| Scale-out | 1 → 2 | 5:44 PM | Successful |
+| Scale-in | 2 → 1 | 5:59 PM | Successful |
+
+```mermaid
+flowchart LR
+    A[1 Task: Normal Demand] --> B[2 Tasks: Increased Demand]
+    B --> C[1 Task: Reduced Demand]
+```
+
+<!-- Insert successful scaling activities screenshot here. -->
+
+### Phase 8 Results
+
+- Processed 143,773 HTTP requests during sustained load testing.
+- Achieved 798.45 requests per second with zero reported failed requests.
+- Successfully verified automatic backend scale-out and scale-in.
+- Demonstrated horizontal scalability and cloud elasticity without manual intervention.
+
+Both ECS services have autoscaling configured. However, only the backend was independently load-tested, reaching two of the three permitted tasks.
+
+**Phase Status:** Completed
+
+---
