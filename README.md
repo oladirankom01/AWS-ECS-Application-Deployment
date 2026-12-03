@@ -1564,3 +1564,67 @@ Both ECS services have autoscaling configured. However, only the backend was ind
 **Phase Status:** Completed
 
 ---
+
+## Project Results
+
+Successfully implemented an end-to-end DevOps solution using AWS, Docker, Terraform, and Jenkins.
+
+| Achievement | Result |
+| --- | --- |
+| Containerization | 2 Dockerized applications |
+| Container Registry | 2 private Amazon ECR repositories |
+| Infrastructure as Code | AWS infrastructure provisioned using Terraform |
+| Container Orchestration | 2 ECS Fargate services |
+| CI/CD Pipeline | 6 automated pipeline stages |
+| Automated Deployment | GitHub SCM polling every minute |
+| Load Balancing | Path-based routing through an ALB |
+| HTTP Requests Processed | 143,773 during sustained load testing |
+| Throughput | 798.45 requests per second |
+| Average Response Time | 25.05 ms |
+| Reported Failed Requests | 0 |
+| Backend Scale-out | 1 → 2 tasks |
+| Backend Scale-in | 2 → 1 task |
+| Technical Phases Completed | 8/8 |
+
+The project demonstrated automated application deployment, infrastructure repeatability, horizontal scalability, cloud elasticity, and secure credential management.
+
+## Resource Cleanup
+
+To prevent unnecessary AWS charges, remove the provisioned infrastructure when the environment is no longer needed.
+
+### Destroy Terraform Infrastructure
+
+First, terminate the manually provisioned Jenkins EC2 instance and remove its security group if they depend on the Terraform-managed VPC.
+
+Navigate to the Terraform directory:
+
+```bash
+cd terraform
+terraform plan -destroy
+terraform destroy
+```
+
+Review the destruction plan before confirming.
+
+### Remove Manually Provisioned Resources
+
+Verify that the following resources have been deleted if they are no longer required:
+
+## Lessons Learned
+
+| Technology | Technical Knowledge Gained |
+| --- | --- |
+| Docker | Containerizing frontend and backend applications using Dockerfiles. |
+| Amazon ECR | Managing private container repositories and image distribution. |
+| Amazon ECS Fargate | Deploying and managing containers without provisioning underlying servers. |
+| Terraform | Provisioning repeatable AWS infrastructure using Infrastructure as Code. |
+| AWS Networking | Configuring VPCs, subnets, security groups, and load balancers. |
+| Jenkins | Implementing automated CI/CD pipelines from source code to deployment. |
+| AWS IAM | Implementing role-based authentication and least-privilege access. |
+| GitHub | Managing source code, repository authentication, and automated build triggers. |
+| Amazon CloudWatch | Monitoring application performance and resource utilization. |
+| ECS Autoscaling | Dynamically adjusting container capacity based on CPU utilization. |
+| ApacheBench | Conducting load testing and analyzing throughput, latency, and request failures. |
+
+This project strengthened my practical understanding of cloud engineering, DevOps automation, infrastructure security, and scalable application deployment on AWS.
+
