@@ -2,6 +2,23 @@
 
 <img src="images/DevOps Tech Challenge 1 — End-to-End AWS Architecture.png"/>
 
+## Project Objective
+
+The objective of this project is to design, implement, and validate a scalable, secure, and automated cloud deployment solution on AWS for a full-stack application consisting of a React frontend and an Express.js backend.
+
+This project demonstrates the integration of modern DevOps practices, Infrastructure as Code (IaC), containerization, CI/CD automation, and cloud security principles to achieve reliable application deployments with minimal manual intervention.
+
+### Key Objectives
+
+- **Containerization:** Package frontend and backend applications using Docker and store container images in Amazon ECR.
+- **Infrastructure as Code:** Provision repeatable AWS infrastructure using Terraform.
+- **Container Orchestration:** Deploy and manage applications using Amazon ECS Fargate.
+- **Load Balancing:** Implement an Application Load Balancer to distribute traffic and enable path-based routing.
+- **CI/CD Automation:** Configure Jenkins to automatically build, distribute, and deploy application updates from GitHub.
+- **Cloud Security:** Implement least-privilege IAM policies, role-based authentication, and restricted network access.
+- **Scalability and Elasticity:** Configure and validate CPU-based ECS autoscaling under increased application demand.
+- **Performance Monitoring:** Utilize Amazon CloudWatch and ApacheBench to monitor resource utilization, measure application performance, and validate scaling behavior.
+
 ## Phase 1 — Clone and Run the React Frontend and Express Backend Locally
 
 ### Objective
