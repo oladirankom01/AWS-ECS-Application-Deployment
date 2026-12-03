@@ -1,0 +1,727 @@
+Started by user admin
+Obtained Jenkinsfile from git https://github.com/oladirankom01/devops-code-challenge1
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/lib/jenkins/workspace/devops-challenge-pipeline
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout Code)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+using credential github-credentials
+ > git rev-parse --resolve-git-dir /var/lib/jenkins/workspace/devops-challenge-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/oladirankom01/devops-code-challenge1 # timeout=10
+Fetching upstream changes from https://github.com/oladirankom01/devops-code-challenge1
+ > git --version # timeout=10
+ > git --version # 'git version 2.43.0'
+using GIT_ASKPASS to set credentials GitHub DevOps Challenge Credentials
+ > git fetch --tags --force --progress -- https://github.com/oladirankom01/devops-code-challenge1 +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 31508f71521aeb5121dfea9851dec427e0814b80 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 31508f71521aeb5121dfea9851dec427e0814b80 # timeout=10
+Commit message: "Add Dockerfiles, application code and Terraform infrastructure"
+First time build. Skipping changelog.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build Docker Images)
+[Pipeline] sh
++ docker build -t challenge-frontend:latest ./frontend
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  708.6kB
+Step 1/8 : FROM node:16.20.2-bullseye-slim
+16.20.2-bullseye-slim: Pulling from library/node
+7d97e254a046: Pulling fs layer
+a5e8db731e10: Pulling fs layer
+8535a7dc8bd9: Pulling fs layer
+b323a342d564: Pulling fs layer
+5817cb8b5fae: Pulling fs layer
+a5e8db731e10: Download complete
+b323a342d564: Download complete
+8535a7dc8bd9: Download complete
+7d97e254a046: Download complete
+5817cb8b5fae: Download complete
+b323a342d564: Pull complete
+7d97e254a046: Pull complete
+5817cb8b5fae: Pull complete
+a5e8db731e10: Pull complete
+8535a7dc8bd9: Pull complete
+Digest: sha256:503446c15c6236291222f8192513c2eb56a02a8949cbadf4fe78cce19815c734
+Status: Downloaded newer image for node:16.20.2-bullseye-slim
+ ---> 503446c15c62
+Step 2/8 : WORKDIR /app
+ ---> Running in 146a57820246
+ ---> Removed intermediate container 146a57820246
+ ---> de13e43e8057
+Step 3/8 : COPY package*.json ./
+ ---> f652d894ad12
+Step 4/8 : RUN npm ci
+ ---> Running in bab7e2bf6eef
+[91mnpm WARN old lockfile 
+npm WARN old lockfile The package-lock.json file was created with an old version of npm,
+npm WARN old lockfile so supplemental metadata must be fetched from the registry.
+npm WARN old lockfile 
+npm WARN old lockfile This is a one-time fix-up, please be patient...
+npm WARN old lockfile 
+[0m[91mnpm[0m[91m WARN deprecated w3c-hr-time@1.0.2: Use your platform's native performance.now() and performance.timeOrigin.
+[0m[91mnpm WARN deprecated whatwg-encoding@1.0.5: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+[0m[91mnpm WARN deprecated urix@0.1.0: Please see https://github.com/lydell/urix#deprecated
+[0m[91mnpm WARN deprecated stable@0.1.8: Modern JS already guarantees Array#sort() is a stable sort, so this library is deprecated. See the compatibility table on MDN: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#browser_compatibility
+[0m[91mnpm WARN deprecated source-map-url@0.4.1: See https://github.com/lydell/source-map-url#deprecated
+[0m[91mnpm WARN deprecated sourcemap-codec@1.4.8: Please use @jridgewell/sourcemap-codec instead
+[0m[91mnpm WARN deprecated source-map-resolve@0.5.3: See https://github.com/lydell/source-map-resolve#deprecated
+[0m[91mnpm WARN deprecated rollup-plugin-terser@5.3.1: This package has been deprecated and is no longer maintained. Please use @rollup/plugin-terser
+[0m[91mnpm WARN [0m[91mdeprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+[0m[91mnpm WARN deprecated request-promise-native@1.0.9: request-promise-native has been deprecated because it extends the now deprecated request package, see https://github.com/request/request/issues/3142
+[0m[91mnpm WARN deprecated resolve-url@0.2.1: https://github.com/lydell/resolve-url#deprecated
+[0m[91mnpm WARN deprecated sane@4.1.0: some dependency vulnerabilities fixed, support for node < 10 dropped, and newer ECMAScript syntax/features added
+[0m[91mnpm WARN deprecated querystring@0.2.1: The querystring API is considered Legacy. new code should use the URLSearchParams API instead.
+[0m[91mnpm WARN deprecated rollup-plugin-babel@4.4.0: This package has been deprecated and is no longer maintained. Please use @rollup/plugin-babel.
+[0m[91mnpm[0m[91m [0m[91mWARN deprecated q@1.5.1: You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
+[0m[91mnpm[0m[91m [0m[91mWARN[0m[91m deprecated 
+npm WARN [0m[91mdeprecated (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
+[0m[91mnpm WARN deprecated tar@6.1.0: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+[0m[91mnpm WARN deprecated path-dirname@1.0.2: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+[0m[91mnpm WARN deprecated workbox-google-analytics@5.1.4: It is not compatible with newer versions of GA starting with v4, as long as you are using GAv3 it should be ok, but the package is not longer being maintained
+[0m[91mnpm WARN deprecated request@2.88.2: request has been deprecated, see https://github.com/request/request/issues/3142
+[0m[91mnpm WARN deprecated[0m[91m move-concurrently@1.0.1: This package is no longer supported.
+[0m[91mnpm WARN deprecated lodash.template@4.5.0: This package is deprecated. Use https://socket.dev/npm/package/eta instead.
+[0m[91mnpm WARN deprecated is-data-descriptor@0.1.4: Please upgrade to v0.1.5
+[0m[91mnpm WARN deprecated is-accessor-descriptor@0.1.6: Please upgrade to v0.1.7
+[0m[91mnpm WARN deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+[0m[91mnpm WARN deprecated har-validator@5.1.5: this library is no longer supported
+[0m[91mnpm WARN deprecated glob@7.1.6: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+[0m[91mnpm WARN deprecated[0m[91m flatten@1.0.3: flatten is deprecated in favor of utility frameworks such as lodash.
+[0m[91mnpm WARN deprecated figgy-pudding@3.5.2: This module is no longer supported.
+[0m[91mnpm WARN deprecated fs-write-stream-atomic@1.0.10: This package is no longer supported.
+[0m[91mnpm WARN deprecated domexception@2.0.1: Use your platform's native DOMException instead
+[0m[91mnpm WARN deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+[0m[91mnpm WARN deprecated copy-concurrently@1.0.5: This package is no longer supported.
+[0m[91mnpm WARN deprecated abab@2.0.5: Use your platform's native atob() and btoa() methods instead
+[0m[91mnpm WARN deprecated babel-eslint@10.1.0: babel-eslint is now @babel/eslint-parser. This package will no longer receive updates.
+[0m[91mnpm WARN deprecated @npmcli/move-file@1.1.2: This functionality has been moved to @npmcli/fs
+[0m[91mnpm WARN deprecated @hapi/topo@3.1.6: This version has been deprecated and is no longer supported or maintained
+[0m[91mnpm WARN deprecated @hapi/bourne@1.3.2: This version has been deprecated and is no longer supported or maintained
+[0m[91mnpm WARN deprecated @hapi/address@2.1.4: Moved to 'npm install @sideway/address'
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-unicode-property-regex@7.12.13: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-unicode-property-regex instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-private-methods@7.13.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-private-methods instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-nullish-coalescing-operator@7.13.8: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-nullish-coalescing-operator instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-json-strings@7.13.8: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-json-strings instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-numeric-separator@7.12.13: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-numeric-separator instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-object-rest-spread@7.13.8: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-object-rest-spread instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-logical-assignment-operators@7.13.8: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-logical-assignment-operators instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-optional-catch-binding@7.13.8: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-catch-binding instead.
+[0m[91mnpm WARN deprecated svgo@1.3.2: This SVGO version is no longer supported. Upgrade to v2.x.x.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-optional-chaining@7.13.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-chaining instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-export-namespace-from@7.12.13: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-export-namespace-from instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-class-properties@7.13.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-properties instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-dynamic-import@7.13.8: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-dynamic-import instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-async-generator-functions@7.13.15: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-async-generator-functions instead.
+[0m[91mnpm WARN deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+[0m[91mnpm WARN deprecated @hapi/hoek@8.5.1: This version has been deprecated and is no longer supported or maintained
+[0m[91mnpm WARN deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+[0m[91mnpm WARN deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+[0m[91mnpm WARN deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+[0m[91mnpm WARN deprecated querystring@0.2.0: The querystring API is considered Legacy. new code should use the URLSearchParams API instead.
+[0m[91mnpm WARN deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+[0m[91mnpm WARN deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+[0m[91mnpm WARN deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+[0m[91mnpm WARN deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+[0m[91mnpm WARN deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+[0m[91mnpm WARN deprecated @hapi/joi@15.1.1: Switch to 'npm install joi'
+[0m[91mnpm WARN deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+[0m[91mnpm[0m[91m WARN deprecated[0m[91m is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+[0m[91mnpm WARN deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+[0m[91mnpm WARN deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+[0m[91mnpm WARN deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+[0m[91mnpm WARN deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-optional-chaining@7.12.1: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-chaining instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-class-properties@7.12.1: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-properties instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-numeric-separator@7.12.1: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-numeric-separator instead.
+[0m[91mnpm WARN deprecated @babel/plugin-proposal-nullish-coalescing-operator@7.12.1: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-nullish-coalescing-operator instead.
+[0m[91mnpm WARN deprecated source-map-resolve@0.6.0: See https://github.com/lydell/source-map-resolve#deprecated
+[0m[91mnpm WARN deprecated eslint@7.24.0: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+[0m[91mnpm WARN deprecated core-js@2.6.12: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
+[0m[91mnpm WARN deprecated core-js-pure@3.10.2: core-js-pure@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js-pure.
+[0m[91mnpm WARN deprecated core-js@3.10.2: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
+[0m
+added 1949 packages, and audited 1950 packages in 1m
+
+135 packages are looking for funding
+  run `npm fund` for details
+
+204 vulnerabilities (6 low, 114 moderate, 62 high, 22 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+[91mnpm notice 
+[0m[91mnpm notice New major version of npm available! 8.19.4 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+[0m ---> Removed intermediate container bab7e2bf6eef
+ ---> fc15f9882386
+Step 5/8 : COPY . .
+ ---> 439117d57e9e
+Step 6/8 : EXPOSE 3000
+ ---> Running in 09ea24e46ce5
+ ---> Removed intermediate container 09ea24e46ce5
+ ---> e5361a7a60b5
+Step 7/8 : ENV HOST=0.0.0.0
+ ---> Running in 7245b2f39270
+ ---> Removed intermediate container 7245b2f39270
+ ---> 592a4c75ec70
+Step 8/8 : CMD ["npm", "start"]
+ ---> Running in 549f94378fb5
+ ---> Removed intermediate container 549f94378fb5
+ ---> a23ab6753635
+Successfully built a23ab6753635
+Successfully tagged challenge-frontend:latest
++ docker build -t challenge-backend:latest ./backend
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  22.02kB
+Step 1/7 : FROM node:16.20.2-bullseye-slim
+ ---> 503446c15c62
+Step 2/7 : WORKDIR /app
+ ---> Using cache
+ ---> de13e43e8057
+Step 3/7 : COPY package*.json ./
+ ---> e336787a7c35
+Step 4/7 : RUN npm ci --omit=dev
+ ---> Running in e55b7b1a7afe
+[91mnpm[0m[91m WARN old lockfile 
+npm WARN old lockfile The package-lock.json file was created with an old version of npm,
+[0m[91mnpm WARN[0m[91m old lockfile so supplemental metadata must be fetched from the registry.
+npm WARN [0m[91mold lockfile[0m[91m 
+npm WARN old lockfile This is a one-time fix-up, please be patient...
+npm[0m[91m WARN old lockfile 
+[0m[91mnpm WARN deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+[0m
+added 51 packages, and audited 52 packages in 2s
+
+9 vulnerabilities (3 low, 1 moderate, 4 high, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+[91mnpm[0m[91m notice 
+npm notice New major version of npm available! 8.19.4 -> 12.2.3
+npm notice Changelog: <https://github.com/npm/cli/releases/tag/v12.2.3>
+npm notice Run `npm install -g npm@12.2.3` to update!
+npm notice 
+[0m ---> Removed intermediate container e55b7b1a7afe
+ ---> 9c21d8572590
+Step 5/7 : COPY . .
+ ---> af783d6a28cb
+Step 6/7 : EXPOSE 8080
+ ---> Running in df194749077b
+ ---> Removed intermediate container df194749077b
+ ---> 7ac3ff87cd14
+Step 7/7 : CMD ["npm", "start"]
+ ---> Running in 6c21e2681482
+ ---> Removed intermediate container 6c21e2681482
+ ---> 01ac422e6e3f
+Successfully built 01ac422e6e3f
+Successfully tagged challenge-backend:latest
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Authenticate with ECR)
+[Pipeline] sh
+
+WARNING! Your credentials are stored unencrypted in '/var/lib/jenkins/.docker/config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+
+Login Succeeded
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push Images to ECR)
+[Pipeline] sh
++ docker tag challenge-frontend:latest 372110443032.dkr.ecr.us-east-1.amazonaws.com/challenge-frontend:latest
++ docker tag challenge-backend:latest 372110443032.dkr.ecr.us-east-1.amazonaws.com/challenge-backend:latest
++ docker push 372110443032.dkr.ecr.us-east-1.amazonaws.com/challenge-frontend:latest
+The push refers to repository [372110443032.dkr.ecr.us-east-1.amazonaws.com/challenge-frontend]
+f9f17e9f5fad: Waiting
+b323a342d564: Layer already exists
+5817cb8b5fae: Layer already exists
+a5e8db731e10: Layer already exists
+8a71a0ae2763: Waiting
+7d97e254a046: Layer already exists
+8535a7dc8bd9: Layer already exists
+d22daac3cb8f: Waiting
+c0e39d55af31: Waiting
+c0e39d55af31: Pushed
+8a71a0ae2763: Pushed
+d22daac3cb8f: Pushed
+f9f17e9f5fad: Pushed
+latest: digest: sha256:a23ab6753635d38e2f8757af42e92bca4acf105a26076ad215d206987de00a60 size: 2305
++ docker push 372110443032.dkr.ecr.us-east-1.amazonaws.com/challenge-backend:latest
+The push refers to repository [372110443032.dkr.ecr.us-east-1.amazonaws.com/challenge-backend]
+b323a342d564: Layer already exists
+5817cb8b5fae: Layer already exists
+a5e8db731e10: Layer already exists
+2f81ac7e19f3: Waiting
+6ffd7c527de0: Waiting
+8535a7dc8bd9: Layer already exists
+d22daac3cb8f: Waiting
+ad438de91456: Waiting
+7d97e254a046: Layer already exists
+2f81ac7e19f3: Pushed
+d22daac3cb8f: Pushed
+ad438de91456: Pushed
+6ffd7c527de0: Pushed
+latest: digest: sha256:01ac422e6e3f46d9cf575bbd1641f9699aac8755883db4d36b8b5fbcd6f3917b size: 2300
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to ECS)
+[Pipeline] sh
++ aws ecs update-service --cluster devops-challenge-cluster --service challenge-frontend-service --force-new-deployment --region us-east-1
+{
+    "service": {
+        "serviceArn": "arn:aws:ecs:us-east-1:372110443032:service/devops-challenge-cluster/challenge-frontend-service",
+        "serviceName": "challenge-frontend-service",
+        "clusterArn": "arn:aws:ecs:us-east-1:372110443032:cluster/devops-challenge-cluster",
+        "loadBalancers": [
+            {
+                "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:372110443032:targetgroup/devops-frontend-tg/c729ee4e16ce6477",
+                "containerName": "frontend",
+                "containerPort": 3000
+            }
+        ],
+        "serviceRegistries": [],
+        "status": "ACTIVE",
+        "desiredCount": 1,
+        "runningCount": 1,
+        "pendingCount": 0,
+        "launchType": "FARGATE",
+        "platformVersion": "LATEST",
+        "platformFamily": "Linux",
+        "taskDefinition": "arn:aws:ecs:us-east-1:372110443032:task-definition/challenge-frontend:1",
+        "deploymentConfiguration": {
+            "deploymentCircuitBreaker": {
+                "enable": false,
+                "rollback": false,
+                "resetOnHealthyTask": true,
+                "thresholdConfiguration": {
+                    "type": "BOUNDED_PERCENT",
+                    "value": 50
+                }
+            },
+            "maximumPercent": 200,
+            "minimumHealthyPercent": 100,
+            "strategy": "ROLLING",
+            "bakeTimeInMinutes": 0
+        },
+        "deployments": [
+            {
+                "id": "ecs-svc/6536360445653954393",
+                "status": "PRIMARY",
+                "taskDefinition": "arn:aws:ecs:us-east-1:372110443032:task-definition/challenge-frontend:1",
+                "desiredCount": 0,
+                "pendingCount": 0,
+                "runningCount": 0,
+                "failedTasks": 0,
+                "createdAt": "2026-11-29T20:42:05.954000+00:00",
+                "updatedAt": "2026-11-29T20:42:05.954000+00:00",
+                "launchType": "FARGATE",
+                "platformVersion": "1.4.0",
+                "platformFamily": "Linux",
+                "networkConfiguration": {
+                    "awsvpcConfiguration": {
+                        "subnets": [
+                            "subnet-0ba224e8f67da307a",
+                            "subnet-0cd824ddb3e6c1fa8"
+                        ],
+                        "securityGroups": [
+                            "sg-0bea7ed423a759baa"
+                        ],
+                        "assignPublicIp": "ENABLED"
+                    }
+                },
+                "rolloutState": "IN_PROGRESS",
+                "rolloutStateReason": "ECS deployment ecs-svc/6536360445653954393 in progress."
+            },
+            {
+                "id": "ecs-svc/9731690678541415201",
+                "status": "ACTIVE",
+                "taskDefinition": "arn:aws:ecs:us-east-1:372110443032:task-definition/challenge-frontend:1",
+                "desiredCount": 1,
+                "pendingCount": 0,
+                "runningCount": 1,
+                "failedTasks": 0,
+                "createdAt": "2026-11-28T17:46:18.611000+00:00",
+                "updatedAt": "2026-11-29T20:42:05.954000+00:00",
+                "launchType": "FARGATE",
+                "platformVersion": "1.4.0",
+                "platformFamily": "Linux",
+                "networkConfiguration": {
+                    "awsvpcConfiguration": {
+                        "subnets": [
+                            "subnet-0ba224e8f67da307a",
+                            "subnet-0cd824ddb3e6c1fa8"
+                        ],
+                        "securityGroups": [
+                            "sg-0bea7ed423a759baa"
+                        ],
+                        "assignPublicIp": "ENABLED"
+                    }
+                },
+                "rolloutState": "COMPLETED",
+                "rolloutStateReason": "ECS deployment ecs-svc/9731690678541415201 completed."
+            }
+        ],
+        "roleArn": "arn:aws:iam::372110443032:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS",
+        "events": [
+            {
+                "id": "7a179460-3ee6-4efe-affa-2bde76bc7053",
+                "createdAt": "2026-11-29T17:48:47.248000+00:00",
+                "message": "(service challenge-frontend-service) has reached a steady state."
+            },
+            {
+                "id": "d6dcf755-4935-471f-a5d2-cffe4623af7b",
+                "createdAt": "2026-11-29T11:48:29.464000+00:00",
+                "message": "(service challenge-frontend-service) has reached a steady state."
+            },
+            {
+                "id": "f3216303-30cb-4bde-bf50-6b4456d72b9f",
+                "createdAt": "2026-11-29T05:48:23.952000+00:00",
+                "message": "(service challenge-frontend-service) has reached a steady state."
+            },
+            {
+                "id": "cd152da4-7a2c-457f-bfed-cb1eefd037a5",
+                "createdAt": "2026-11-28T23:48:10.577000+00:00",
+                "message": "(service challenge-frontend-service) has reached a steady state."
+            },
+            {
+                "id": "1b7fdced-ef36-4abe-ba6c-9239060a438b",
+                "createdAt": "2026-11-28T17:48:05.567000+00:00",
+                "message": "(service challenge-frontend-service) has reached a steady state."
+            },
+            {
+                "id": "daeb5dd6-cf1e-436c-888d-33acdf164e54",
+                "createdAt": "2026-11-28T17:48:05.566000+00:00",
+                "message": "(service challenge-frontend-service) (deployment ecs-svc/9731690678541415201) deployment completed."
+            },
+            {
+                "id": "8f352e92-07f4-4e6a-852f-cabf4b9cb26d",
+                "createdAt": "2026-11-28T17:47:25.213000+00:00",
+                "message": "(service challenge-frontend-service) registered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-1:372110443032:targetgroup/devops-frontend-tg/c729ee4e16ce6477)"
+            },
+            {
+                "id": "581a0e4d-c9d9-4b23-a8eb-6bb720385cc8",
+                "createdAt": "2026-11-28T17:46:34.503000+00:00",
+                "message": "(service challenge-frontend-service) has started 1 tasks: (task 2ba33e8ffbe74260b8834648349432be)."
+            }
+        ],
+        "createdAt": "2026-11-28T17:46:18.611000+00:00",
+        "currentServiceRevisions": [
+            {
+                "arn": "arn:aws:ecs:us-east-1:372110443032:service-revision/devops-challenge-cluster/challenge-frontend-service/6536360445653954393",
+                "requestedTaskCount": 0,
+                "runningTaskCount": 0,
+                "pendingTaskCount": 0
+            },
+            {
+                "arn": "arn:aws:ecs:us-east-1:372110443032:service-revision/devops-challenge-cluster/challenge-frontend-service/9731690678541415201",
+                "requestedTaskCount": 1,
+                "runningTaskCount": 1,
+                "pendingTaskCount": 0
+            }
+        ],
+        "placementConstraints": [],
+        "placementStrategy": [],
+        "networkConfiguration": {
+            "awsvpcConfiguration": {
+                "subnets": [
+                    "subnet-0ba224e8f67da307a",
+                    "subnet-0cd824ddb3e6c1fa8"
+                ],
+                "securityGroups": [
+                    "sg-0bea7ed423a759baa"
+                ],
+                "assignPublicIp": "ENABLED"
+            }
+        },
+        "healthCheckGracePeriodSeconds": 0,
+        "schedulingStrategy": "REPLICA",
+        "deploymentController": {
+            "type": "ECS"
+        },
+        "createdBy": "arn:aws:iam::372110443032:user/okomolafe-admin",
+        "enableECSManagedTags": false,
+        "propagateTags": "NONE",
+        "enableExecuteCommand": false,
+        "availabilityZoneRebalancing": "ENABLED",
+        "resourceManagementType": "CUSTOMER"
+    }
+}
++ aws ecs update-service --cluster devops-challenge-cluster --service challenge-backend-service --force-new-deployment --region us-east-1
+{
+    "service": {
+        "serviceArn": "arn:aws:ecs:us-east-1:372110443032:service/devops-challenge-cluster/challenge-backend-service",
+        "serviceName": "challenge-backend-service",
+        "clusterArn": "arn:aws:ecs:us-east-1:372110443032:cluster/devops-challenge-cluster",
+        "loadBalancers": [
+            {
+                "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:372110443032:targetgroup/devops-backend-tg/636df1da3a1697bf",
+                "containerName": "backend",
+                "containerPort": 8080
+            }
+        ],
+        "serviceRegistries": [],
+        "status": "ACTIVE",
+        "desiredCount": 1,
+        "runningCount": 1,
+        "pendingCount": 0,
+        "launchType": "FARGATE",
+        "platformVersion": "LATEST",
+        "platformFamily": "Linux",
+        "taskDefinition": "arn:aws:ecs:us-east-1:372110443032:task-definition/challenge-backend:1",
+        "deploymentConfiguration": {
+            "deploymentCircuitBreaker": {
+                "enable": false,
+                "rollback": false,
+                "resetOnHealthyTask": true,
+                "thresholdConfiguration": {
+                    "type": "BOUNDED_PERCENT",
+                    "value": 50
+                }
+            },
+            "maximumPercent": 200,
+            "minimumHealthyPercent": 100,
+            "strategy": "ROLLING",
+            "bakeTimeInMinutes": 0
+        },
+        "deployments": [
+            {
+                "id": "ecs-svc/1699558044093771341",
+                "status": "PRIMARY",
+                "taskDefinition": "arn:aws:ecs:us-east-1:372110443032:task-definition/challenge-backend:1",
+                "desiredCount": 0,
+                "pendingCount": 0,
+                "runningCount": 0,
+                "failedTasks": 0,
+                "createdAt": "2026-11-29T20:42:07.271000+00:00",
+                "updatedAt": "2026-11-29T20:42:07.271000+00:00",
+                "launchType": "FARGATE",
+                "platformVersion": "1.4.0",
+                "platformFamily": "Linux",
+                "networkConfiguration": {
+                    "awsvpcConfiguration": {
+                        "subnets": [
+                            "subnet-0ba224e8f67da307a",
+                            "subnet-0cd824ddb3e6c1fa8"
+                        ],
+                        "securityGroups": [
+                            "sg-0bea7ed423a759baa"
+                        ],
+                        "assignPublicIp": "ENABLED"
+                    }
+                },
+                "rolloutState": "IN_PROGRESS",
+                "rolloutStateReason": "ECS deployment ecs-svc/1699558044093771341 in progress."
+            },
+            {
+                "id": "ecs-svc/3227472007699217397",
+                "status": "ACTIVE",
+                "taskDefinition": "arn:aws:ecs:us-east-1:372110443032:task-definition/challenge-backend:1",
+                "desiredCount": 1,
+                "pendingCount": 0,
+                "runningCount": 1,
+                "failedTasks": 0,
+                "createdAt": "2026-11-28T17:46:18.793000+00:00",
+                "updatedAt": "2026-11-29T20:42:07.271000+00:00",
+                "launchType": "FARGATE",
+                "platformVersion": "1.4.0",
+                "platformFamily": "Linux",
+                "networkConfiguration": {
+                    "awsvpcConfiguration": {
+                        "subnets": [
+                            "subnet-0ba224e8f67da307a",
+                            "subnet-0cd824ddb3e6c1fa8"
+                        ],
+                        "securityGroups": [
+                            "sg-0bea7ed423a759baa"
+                        ],
+                        "assignPublicIp": "ENABLED"
+                    }
+                },
+                "rolloutState": "COMPLETED",
+                "rolloutStateReason": "ECS deployment ecs-svc/3227472007699217397 completed."
+            }
+        ],
+        "roleArn": "arn:aws:iam::372110443032:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS",
+        "events": [
+            {
+                "id": "6f3f7f93-ba08-451f-8241-67dbd37e9a7c",
+                "createdAt": "2026-11-29T17:49:33.342000+00:00",
+                "message": "(service challenge-backend-service) has reached a steady state."
+            },
+            {
+                "id": "7621e95e-0ae6-400e-a152-49477af08564",
+                "createdAt": "2026-11-29T11:49:04.084000+00:00",
+                "message": "(service challenge-backend-service) has reached a steady state."
+            },
+            {
+                "id": "00223544-98db-4bd7-b35c-36aaccc3417f",
+                "createdAt": "2026-11-29T05:48:20.478000+00:00",
+                "message": "(service challenge-backend-service) has reached a steady state."
+            },
+            {
+                "id": "a56aea5e-28a1-4abe-8af8-9a9a9dbe6841",
+                "createdAt": "2026-11-28T23:47:37.986000+00:00",
+                "message": "(service challenge-backend-service) has reached a steady state."
+            },
+            {
+                "id": "f20a64c6-2581-42a3-aa66-6547d941538d",
+                "createdAt": "2026-11-28T17:47:26.320000+00:00",
+                "message": "(service challenge-backend-service) has reached a steady state."
+            },
+            {
+                "id": "5ab89b5b-35af-4cce-b858-e629bdb009fa",
+                "createdAt": "2026-11-28T17:47:26.319000+00:00",
+                "message": "(service challenge-backend-service) (deployment ecs-svc/3227472007699217397) deployment completed."
+            },
+            {
+                "id": "2fa2ed60-94d4-4176-9702-23ab29c010ba",
+                "createdAt": "2026-11-28T17:47:17.159000+00:00",
+                "message": "(service challenge-backend-service) registered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-1:372110443032:targetgroup/devops-backend-tg/636df1da3a1697bf)"
+            },
+            {
+                "id": "3c816654-32b4-4955-b3a5-8304912518db",
+                "createdAt": "2026-11-28T17:46:36.653000+00:00",
+                "message": "(service challenge-backend-service) has started 1 tasks: (task 30a6330d600a405b94f39616ef119979)."
+            }
+        ],
+        "createdAt": "2026-11-28T17:46:18.793000+00:00",
+        "currentServiceRevisions": [
+            {
+                "arn": "arn:aws:ecs:us-east-1:372110443032:service-revision/devops-challenge-cluster/challenge-backend-service/1699558044093771341",
+                "requestedTaskCount": 0,
+                "runningTaskCount": 0,
+                "pendingTaskCount": 0
+            },
+            {
+                "arn": "arn:aws:ecs:us-east-1:372110443032:service-revision/devops-challenge-cluster/challenge-backend-service/3227472007699217397",
+                "requestedTaskCount": 1,
+                "runningTaskCount": 1,
+                "pendingTaskCount": 0
+            }
+        ],
+        "placementConstraints": [],
+        "placementStrategy": [],
+        "networkConfiguration": {
+            "awsvpcConfiguration": {
+                "subnets": [
+                    "subnet-0ba224e8f67da307a",
+                    "subnet-0cd824ddb3e6c1fa8"
+                ],
+                "securityGroups": [
+                    "sg-0bea7ed423a759baa"
+                ],
+                "assignPublicIp": "ENABLED"
+            }
+        },
+        "healthCheckGracePeriodSeconds": 0,
+        "schedulingStrategy": "REPLICA",
+        "deploymentController": {
+            "type": "ECS"
+        },
+        "createdBy": "arn:aws:iam::372110443032:user/okomolafe-admin",
+        "enableECSManagedTags": false,
+        "propagateTags": "NONE",
+        "enableExecuteCommand": false,
+        "availabilityZoneRebalancing": "ENABLED",
+        "resourceManagementType": "CUSTOMER"
+    }
+}
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify Deployment)
+[Pipeline] sh
++ aws ecs wait services-stable --cluster devops-challenge-cluster --services challenge-frontend-service challenge-backend-service --region us-east-1
++ aws ecs describe-services --cluster devops-challenge-cluster --services challenge-frontend-service challenge-backend-service --region us-east-1 --query services[].{Service:serviceName,Status:status,Running:runningCount,Desired:desiredCount,Rollout:deployments[0].rolloutState} --output table
+-----------------------------------------------------------------------------
+|                             DescribeServices                              |
++---------+------------+----------+------------------------------+----------+
+| Desired |  Rollout   | Running  |           Service            | Status   |
++---------+------------+----------+------------------------------+----------+
+|  1      |  COMPLETED |  1       |  challenge-frontend-service  |  ACTIVE  |
+|  1      |  COMPLETED |  1       |  challenge-backend-service   |  ACTIVE  |
++---------+------------+----------+------------------------------+----------+
++ curl --fail --silent --show-error --retry 5 --retry-delay 10 http://devops-challenge-alb-867478590.us-east-1.elb.amazonaws.com/
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Web site created using create-react-app"
+    />
+    <title>Lightfeather Test App</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <!--
+      This HTML file is a template.
+      If you open it directly in the browser, you will see an empty page.
+
+      You can add webfonts, meta tags, or analytics to this file.
+      The build step will place the bundled scripts into the <body> tag.
+
+      To begin the development, run `npm start` or `yarn start`.
+      To create a production bundle, use `npm run build` or `yarn build`.
+    -->
+  <script src="/static/js/bundle.js"></script><script src="/static/js/vendors~main.chunk.js"></script><script src="/static/js/main.chunk.js"></script></body>
+</html>
++ curl --fail --silent --show-error --retry 5 --retry-delay 10 http://devops-challenge-alb-867478590.us-east-1.elb.amazonaws.com/api/guid
+{"id":"d349ea36-5857-4c88-90af-7a0080f23114"}
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] sh
++ docker logout 372110443032.dkr.ecr.us-east-1.amazonaws.com
+Removing login credentials for 372110443032.dkr.ecr.us-east-1.amazonaws.com
+[Pipeline] echo
+Application deployment successful!
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
