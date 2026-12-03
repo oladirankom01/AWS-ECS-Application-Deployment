@@ -962,7 +962,7 @@ The frontend and backend container images are retrieved from their respective pr
 
 <img src="images/terraform-apply.png"/>
 <img src="images/vpc-network.png"/>
-
+<img src="images/ecs-cluster.png"/>
 
 ### 4.7 Resource Cleanup
 
@@ -1316,18 +1316,6 @@ Confirm the following:
 - ECS replaces the existing containers.
 - The Jenkins pipeline completes successfully.
 - The live website displays `SUCCESS:` followed by a GUID.
-
-<!-- Insert screenshot of automatically triggered Jenkins build here. -->
-
-<!-- Insert screenshot of the updated live application here. -->
-
-### 7.5 Security Considerations
-
-SCM polling eliminates the need to expose a public webhook endpoint on Jenkins. For production environments, consider secured HTTPS webhooks or a less frequent polling schedule.
-
-### Expected Results
-
-A fully automated CI/CD workflow that deploys application changes from GitHub to Amazon ECS Fargate without manual intervention.
 
 ---
 
