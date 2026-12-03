@@ -225,8 +225,6 @@ This confirms that:
 
 Leave the backend terminal running before proceeding to the next step.
 
-<!-- Insert screenshot of successful backend execution here. -->
-
 ---
 
 ### 1.5 Install and Run the React Frontend
@@ -278,14 +276,14 @@ http://localhost:3000
 If the frontend and backend are running and communicating successfully, the browser should display:
 
 ```text
-SUCCESS: 550e8400-e29b-41d4-a716-446655440000
+SUCCESS: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
 
 The actual GUID will differ from the example above.
 
 This confirms that the React frontend successfully retrieved and displayed the GUID returned by the Express backend.
 
-<!-- Insert screenshot of successful frontend and backend communication here. -->
+<img width=800 src="images/success-guid.png"/>
 
 ---
 
@@ -318,20 +316,7 @@ The application communication process works as follows:
 
 ---
 
-### 1.7 Application Configuration Files
-
-| File | Purpose |
-| --- | --- |
-| `frontend/src/config.js` | Defines the backend API endpoint used by React. |
-| `frontend/src/App.js` | Sends HTTP requests to the backend and displays the returned GUID. |
-| `backend/config.js` | Defines the allowed frontend origin for CORS. |
-| `backend/index.js` | Configures the Express server and handles incoming HTTP requests. |
-| `package.json` | Defines application dependencies and available npm scripts. |
-| `package-lock.json` | Records exact dependency versions for repeatable installations. |
-
----
-
-### 1.8 Troubleshooting
+### 1.7 Troubleshooting
 
 During local development, the following issues may occur:
 
@@ -356,21 +341,6 @@ netstat -ano | grep ":3000"
 ```
 
 These commands help identify processes using the required application ports.
-
-#### Review Dependency Vulnerabilities
-
-From either application directory, run:
-
-```bash
-npm audit
-```
-
-Review the reported vulnerabilities before considering dependency upgrades.
-
-> Avoid running `npm audit fix --force` without reviewing the proposed changes, as it may introduce breaking dependency updates.
-
-
-**Next Phase:** Phase 2 — Dockerize the React Frontend and Express Backend.
 
 ---
 
@@ -503,8 +473,6 @@ The `npm ci --omit=dev` command installs only the dependencies required to run t
 
 > **Important:** The `npm ci` command requires a valid `package-lock.json` file. If the lockfile is missing, run `npm install` inside the backend directory to generate it before building the image.
 
-<!-- Insert screenshot of the backend Dockerfile here. -->
-
 ---
 
 ### 2.5 Create the Frontend Dockerfile
@@ -535,9 +503,6 @@ CMD ["npm", "start"]
 The `HOST=0.0.0.0` environment variable allows the React development server to accept connections from outside the container.
 
 Without the appropriate network binding, an application listening exclusively on its container's loopback interface may not be accessible through Docker's published ports.
-
-
-<!-- Insert screenshot of the frontend Dockerfile here. -->
 
 ---
 
@@ -572,38 +537,7 @@ Dockerfile
 
 ---
 
-### 2.7 Verify the Project Directory Structure
-
-After creating the Dockerfiles and `.dockerignore` files, the relevant project directory structure should resemble the following:
-
-```text
-devops-code-challenge1/
-│
-├── backend/
-│   ├── Dockerfile
-│   ├── .dockerignore
-│   ├── config.js
-│   ├── index.js
-│   ├── package.json
-│   └── package-lock.json
-│
-├── frontend/
-│   ├── Dockerfile
-│   ├── .dockerignore
-│   ├── public/
-│   ├── src/
-│   │   ├── App.js
-│   │   └── config.js
-│   ├── package.json
-│   └── package-lock.json
-│
-├── README.md
-└── .gitignore
-```
-
----
-
-### 2.8 Build the Backend Docker Image
+### 2.8 Build the Backend/Frontend Docker Image
 
 Ensure Docker Desktop is running before building the images.
 
@@ -642,7 +576,7 @@ challenge-frontend   latest    <IMAGE_ID>     <TIME>
 challenge-backend    latest    <IMAGE_ID>     <TIME>
 ```
 
-<!-- Insert screenshot of the successful backend Docker image build here. -->
+<img src="images/docker-image-pushed.png"/>
 
 ---
 
@@ -726,9 +660,7 @@ The successful response confirms that:
 - The backend can return a valid JSON response.
 - The frontend can process and display the returned GUID.
 
-<!-- Insert screenshot of the successful GUID displayed in the browser here. -->
-
-<!-- Insert screenshot of docker ps showing both running containers here. -->
+<img src="images/docker-containers.png"/>
 
 ---
 
@@ -818,44 +750,9 @@ Run:
 docker stats
 ```
 
-
 ### 2.14 Rebuild Containers After Application Changes
 
 If application source code or Dockerfile configurations are modified, rebuild the corresponding Docker image.
-
-For example, rebuild the frontend image:
-
-```bash
-docker build -t challenge-frontend ./frontend
-```
-
-Rebuilding an image does not automatically update an existing container.
-
-Stop and remove the existing frontend container:
-
-```bash
-docker stop challenge-frontend
-docker rm challenge-frontend
-```
-
-Create a new container using the updated image:
-
-```bash
-docker run -d --name challenge-frontend -p 3000:3000 challenge-frontend
-```
-
-The same process can be applied to the backend:
-
-```bash
-docker build -t challenge-backend ./backend
-docker stop challenge-backend
-docker rm challenge-backend
-docker run -d --name challenge-backend -p 8080:8080 challenge-backend
-```
-
-This manual rebuild and deployment process will later be automated through the Jenkins CI/CD pipeline.
-
-**Phase Status:** Completed
 
 ---
 
@@ -908,6 +805,7 @@ This was resolved by creating and attaching a custom IAM policy named `ECR-okomo
 
 Follow the principle of least privilege by restricting repository-level permissions to the required repositories. The `ecr:GetAuthorizationToken` action requires a wildcard resource (`*`).
 
+<img src="images/iam-policy.png"/>
 
 ### 3.5 Create the Frontend ECR Repository
 
@@ -960,7 +858,7 @@ The following repositories should be available:
 
 The repositories can also be verified through the [Amazon ECR Console](https://us-east-1.console.aws.amazon.com/ecr/private-registry/repositories?region=us-east-1).
 
-<!-- Insert screenshot of both ECR repositories here. -->
+<img src="images/amazon-ecr.png"/>
 
 ### Phase 3 Results
 
