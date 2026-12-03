@@ -1,5 +1,7 @@
 # DevOps Challenge 1 — React & Express on AWS
 
+<img src="images/DevOps Tech Challenge 1 — End-to-End AWS Architecture.png"/>
+
 ## Phase 1 — Clone and Run the React Frontend and Express Backend Locally
 
 ### Objective
@@ -26,8 +28,6 @@ Installation resources:
 - [Node.js](https://nodejs.org/en/download)
 - [Visual Studio Code](https://code.visualstudio.com/)
 - [NVM for Windows](https://github.com/coreybutler/nvm-windows)
-
-Open Visual Studio Code and launch a Git Bash terminal by navigating to **Terminal → New Terminal**.
 
 Verify that the required tools are installed:
 
@@ -63,10 +63,6 @@ npm --version
 ### 1.2 Clone the GitHub Repository
 
 Navigate to the directory where the project will be stored:
-
-```bash
-cd ~/Videos/Desktop/CybersecurityWorkshop
-```
 
 > Replace the directory above with your preferred working directory.
 
