@@ -267,6 +267,8 @@ You can now view frontend in the browser.
 Local: http://localhost:3000
 ```
 
+<img src="images/network-packet-webpage.png"/>
+
 #### Verify the Frontend
 
 Open a web browser and navigate to:
@@ -859,6 +861,7 @@ The following repositories should be available:
 The repositories can also be verified through the [Amazon ECR Console](https://us-east-1.console.aws.amazon.com/ecr/private-registry/repositories?region=us-east-1).
 
 <img src="images/amazon-ecr.png"/>
+<img src="images/ecr-repository-tables.png"/>
 
 ### Phase 3 Results
 
