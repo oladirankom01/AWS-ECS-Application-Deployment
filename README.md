@@ -960,6 +960,10 @@ flowchart TD
 
 The frontend and backend container images are retrieved from their respective private Amazon ECR repositories.
 
+<img src="images/terraform-apply.png"/>
+<img src="images/vpc-network.png"/>
+
+
 ### 4.7 Resource Cleanup
 
 When the infrastructure is no longer required, review and remove the Terraform-managed AWS resources:
