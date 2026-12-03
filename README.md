@@ -1215,7 +1215,26 @@ Verify that:
 - Both ECS services reach a stable state.
 - The application displays a GUID through the ALB URL.
 
-<!-- Insert screenshot of successful Jenkins pipeline here. -->
+<img src="images/jenkins-pipeline.png"/>
+
+How the pipeline should turn out if done successfully
+
+```txt
+...
+[Pipeline] echo
+Application deployment successful!
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+```
+
 
 ### 6.8 Limitations and Future Improvements
 
