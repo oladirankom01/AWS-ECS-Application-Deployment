@@ -1099,7 +1099,7 @@ Navigate to:
 
 **Manage Jenkins → Credentials → System → Global credentials (unrestricted) → Add Credentials**
 
-6.9.3 Configure GitHub Authentication in the Jenkins Pipeline
+Configure GitHub Authentication in the Jenkins Pipeline
 
 When configuring the Jenkins Pipeline job, specify:
 
@@ -1112,6 +1112,92 @@ On your local computer, open Git Bash and navigate to your project directory and
 ```bash
 touch Jenkinsfile
 ```
+
+### 5.12 Create an IAM Policy for Jenkins
+
+Create a custom IAM policy to allow Jenkins to interact with Amazon ECR and ECS without storing permanent AWS access keys.
+
+Navigate to **AWS IAM → Policies → Create policy → JSON**.
+
+Configure the following permissions:
+
+| Permission Category | IAM Actions | Resource Scope |
+| --- | --- | --- |
+| ECR Authentication | `ecr:GetAuthorizationToken` | All resources (`*`) |
+| ECR Image Management | `ecr:BatchCheckLayerAvailability`, `ecr:GetDownloadUrlForLayer`, `ecr:BatchGetImage`, `ecr:InitiateLayerUpload`, `ecr:UploadLayerPart`, `ecr:CompleteLayerUpload`, `ecr:PutImage`, `ecr:DescribeImages` | Frontend and backend ECR repositories |
+| ECS Deployment | `ecs:UpdateService`, `ecs:DescribeServices` | Frontend and backend ECS services |
+
+Save the policy as:
+
+`devops-challenge-jenkins-policy`
+
+Restrict resource-specific permissions to the project's ECR repositories and ECS services following the principle of least privilege.
+
+### 5.13 Create an IAM Role for Jenkins
+
+Navigate to **AWS IAM → Roles → Create role**.
+
+Configure the following:
+
+| Configuration | Value |
+| --- | --- |
+| Trusted Entity Type | AWS Service |
+| Use Case | EC2 |
+| Permissions Policy | `devops-challenge-jenkins-policy` |
+| Role Name | `devops-challenge-jenkins-role` |
+
+Click **Create role**.
+
+### 5.14 Attach the IAM Role to EC2
+
+1. Navigate to the EC2 console.
+2. Select `devops-challenge-jenkins`.
+3. Select **Actions → Security → Modify IAM role**.
+4. Select `devops-challenge-jenkins-role`.
+5. Click **Update IAM role**.
+
+AWS automatically provides and rotates temporary credentials for the EC2 instance. No instance restart or permanent AWS access keys are required.
+
+```mermaid id="t92n4a"
+flowchart LR
+    A[Jenkins EC2] --> B[IAM Role]
+    B --> C[IAM Policy]
+    C --> D[Amazon ECR]
+    C --> E[Amazon ECS]
+```
+
+### 5.15 Verify Jenkins AWS Permissions
+
+From the Jenkins EC2 terminal, verify the assumed IAM role:
+
+```bash id="vj7n1s"
+sudo -u jenkins aws sts get-caller-identity
+```
+
+Confirm that the returned ARN contains:
+
+`assumed-role/devops-challenge-jenkins-role`
+
+Verify ECR access:
+
+```bash 
+sudo -u jenkins aws ecr describe-images \
+  --repository-name challenge-frontend \
+  --region us-east-1 \
+  --output table
+```
+
+Verify ECS access:
+
+```bash
+sudo -u jenkins aws ecs describe-services \
+  --cluster devops-challenge-cluster \
+  --services challenge-frontend-service challenge-backend-service \
+  --region us-east-1 \
+  --output table
+```
+
+<img src="images/amazonEC2ContainerRegistryPowerUser.png"/>
 
 ---
 
@@ -1416,8 +1502,6 @@ ab -t 180 -n 1000000 -c 20 -k http://<ALB_DNS_NAME>/api/guid
 | Average Response Time | 22.17 ms | 25.05 ms |
 | Failed Requests | 0 | 0 |
 
-<!-- Insert ApacheBench results screenshot here. -->
-
 ### 8.6 Monitor CPU Utilization
 
 Navigate to:
@@ -1428,7 +1512,7 @@ Monitor CPU utilization during the sustained load test.
 
 The backend reached a maximum CPU utilization of approximately 99.84%, and the target tracking policy triggered automatic scale-out.
 
-<!-- Insert CloudWatch CPU utilization graph here. -->
+<img src="images/ecs-health-metrics.png"/>
 
 ### 8.7 Verify Automatic Scale-Out and Scale-In
 
@@ -1458,7 +1542,9 @@ flowchart LR
     B --> C[1 Task: Reduced Demand]
 ```
 
-<!-- Insert successful scaling activities screenshot here. -->
+<img src="images/ecs-event-scaledown.png"/>
+<img src="images/ecs-tasks.png"/>
+<img src="images/ecs-task-logs.png"/>
 
 ### Phase 8 Results
 
