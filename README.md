@@ -1076,6 +1076,10 @@ Enable Jenkins to start automatically when the EC2 instance boots:
 sudo systemctl enable --now jenkins
 ```
 
+```bash
+echo "http://$(curl -s https://checkip.amazonaws.com):8080/"
+```
+
 Verify the service status:
 
 ```bash
